@@ -9,124 +9,214 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  Mail,
-  Github,
-  ExternalLink,
-  ChevronDown,
-  Download,
-  Linkedin,
-  Zap,
-  Database,
   BarChart3,
+  BookOpen,
   Brain,
+  ChevronDown,
   Cloud,
   Code2,
-  GitBranch,
-  BookOpen,
-  Sparkles,
   Cpu,
+  Database,
+  Download,
+  ExternalLink,
   Flame,
-  Link2,
-  LayoutGrid,
   Gauge,
-  MapPin,
+  GitBranch,
+  Github,
+  Globe,
+  GraduationCap,
+  LayoutGrid,
+  Link2,
+  Linkedin,
+  Mail,
+  Sparkles,
+  Workflow,
   X,
+  Zap,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-/**
- * PT Portfolio - Enterprise Data Engineer
- * Professional, modern design with premium UX
- * Removed emojis, added professional SVG icons
- * Fixed layout issues and improved spacing
- */
+const NAV_ITEMS = [
+  { id: "projects", label: "Projects" },
+  { id: "experience", label: "Experience" },
+  { id: "skills", label: "Skills" },
+  { id: "credentials", label: "Credentials" },
+  { id: "about", label: "About" },
+  { id: "contact", label: "Contact" },
+] as const;
+
+const TECH_ROWS = [
+  {
+    category: "Programming",
+    items: [
+      { name: "Python", icon: Code2 },
+      { name: "Java", icon: Code2 },
+      { name: "TypeScript", icon: Code2 },
+      { name: "SQL", icon: Database },
+    ],
+  },
+  {
+    category: "Data & Databases",
+    items: [
+      { name: "PostgreSQL / Supabase", icon: Database },
+      { name: "BigQuery", icon: BarChart3 },
+      { name: "Apache Spark", icon: Flame },
+      { name: "Pandas / NumPy", icon: LayoutGrid },
+      { name: "ETL Pipelines", icon: GitBranch },
+    ],
+  },
+  {
+    category: "AI & Machine Learning",
+    items: [
+      { name: "TensorFlow", icon: Zap },
+      { name: "PyTorch", icon: Flame },
+      { name: "Scikit-learn", icon: BarChart3 },
+      { name: "LightGBM / XGBoost", icon: Cpu },
+      { name: "Google Gemini", icon: Sparkles },
+      { name: "LangChain", icon: Link2 },
+      { name: "RAG Systems", icon: BookOpen },
+    ],
+  },
+  {
+    category: "Web & Cloud",
+    items: [
+      { name: "React / Next.js", icon: LayoutGrid },
+      { name: "Spring Boot / REST APIs", icon: Code2 },
+      { name: "Streamlit", icon: LayoutGrid },
+      { name: "Docker", icon: Brain },
+      { name: "Google Cloud", icon: Cloud },
+      { name: "Render", icon: Cloud },
+      { name: "Git / GitHub", icon: GitBranch },
+    ],
+  },
+  {
+    category: "Tools & Automation",
+    items: [
+      { name: "n8n", icon: Workflow },
+      { name: "Airflow", icon: Zap },
+      { name: "Power BI", icon: BarChart3 },
+      { name: "Tableau", icon: Gauge },
+    ],
+  },
+];
+
+const CERTIFICATIONS = [
+  {
+    title: "IBM Data Engineering Professional Certificate",
+    issuer: "IBM",
+    logoFile: "ibm_official_logo.webp",
+    date: "May 2026",
+    link: "https://www.coursera.org/account/accomplishments/professional-cert/PEQB40RH0NUU",
+    tags: ["Apache Spark", "Airflow", "Python"],
+  },
+  {
+    title: "Google Data Analytics Professional Certificate",
+    issuer: "Google",
+    logoFile: "google_logo.png",
+    date: "Mar 2026",
+    link: "https://www.coursera.org/account/accomplishments/professional-cert/CT58UMUB0V4R",
+    tags: ["BigQuery", "Tableau", "SQL"],
+  },
+  {
+    title: "Google Cloud: Build Data Lakes and Data Warehouses",
+    issuer: "Google Cloud",
+    logoFile: "google-cloud-logo.webp",
+    date: "Mar 2026",
+    link: "https://www.coursera.org/account/accomplishments/verify/M8M3B0Y7QGVV",
+    tags: ["Data Warehousing", "Cloud", "Architecture"],
+  },
+  {
+    title: "SQL for Data Science",
+    issuer: "UC Davis / Coursera",
+    logoFile: "uc-davis-logo.png",
+    date: "July 2025",
+    link: "https://www.coursera.org/account/accomplishments/verify/KSRTIHE6BHO8",
+    tags: ["SQL", "Database Design", "Queries"],
+  },
+];
+
+const ACTIVITIES = [
+  {
+    date: "June 15, 2026",
+    title: "UI Presentation & Stakeholder Review: AI-Integrated Nursing Project",
+    imageFile: "activity-presentation.png",
+    summary:
+      "Presented the nursing UI prototype to two School of Nursing lecturers at MLii. We reviewed the learning workflow and gathered feedback on the interface and requirements, with senior lead P'First helping communicate the technical design.",
+    takeaway:
+      "Explain the workflow in the user's terms, listen to domain feedback, and use it to improve the design.",
+  },
+  {
+    date: "April 18, 2026",
+    title: "Volunteer Explainer: Vibe Coding & RAG",
+    imageFile: "activity-workshop.jpg",
+    summary:
+      "During a Business Data Analytics guest session on Vibe Coding and RAG, I volunteered to solve a coding problem and explain the solution to the class. Asst. Prof. Nongnuch Ketui recognized my contribution with a souvenir.",
+    takeaway:
+      "A clear explanation helps others follow the logic and learn from the solution.",
+  },
+];
 
 export default function Home() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [visibleSections, setVisibleSections] = useState<
-    Record<string, boolean>
-  >({});
   const [selectedProject, setSelectedProject] = useState<string | null>(null);
-
-  const [activeSection, setActiveSection] = useState("");
+  const [activeSection, setActiveSection] = useState<string>("projects");
 
   useEffect(() => {
     const sections = Array.from(
       document.querySelectorAll<HTMLElement>("[data-section]")
     );
-    const observer = new IntersectionObserver(
-      entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            setVisibleSections(previous => ({
-              ...previous,
-              [entry.target.id]: true,
-            }));
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: "0px 0px 120px 0px", threshold: 0.05 }
-    );
-    sections.forEach(section => observer.observe(section));
+
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
       const current = sections
         .filter(section => section.getBoundingClientRect().top <= 160)
         .at(-1);
+      if (!current) {
+        setActiveSection("projects");
+        return;
+      }
       setActiveSection(
-        current?.id === "education" ? "about" : (current?.id ?? "")
+        current.id === "activities" ? "credentials" : current.id
       );
     };
+
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", handleScroll);
-    };
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
-      {/* Navigation */}
-      <nav
-        className={`fixed top-0 w-full z-50 transition-all duration-300 ${
-          isScrolled
-            ? "bg-background/70 backdrop-blur-xl border-b border-border-subtle/50"
-            : "bg-transparent"
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between py-4">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 overflow-x-clip">
+      {/* Sticky Translucent Light Navbar */}
+      <nav className="sticky top-0 z-50 bg-white/85 backdrop-blur-md border-b border-slate-200">
+        <div className="max-w-[1280px] mx-auto px-6 md:px-8 flex items-center justify-between py-3.5 gap-4">
           <a
             href="#home"
             aria-label="PT portfolio home"
-            className="text-2xl font-bold tracking-tighter text-primary"
+            className="text-xl font-bold tracking-tight text-slate-900 shrink-0"
           >
-            PT<span className="text-foreground">.</span>
+            PT<span className="text-[#0D9488]">.</span>
           </a>
+
           <div
-            className="flex items-center gap-1 overflow-x-auto ml-4"
+            className="flex items-center gap-1 overflow-x-auto no-scrollbar"
             aria-label="Portfolio sections"
           >
-            {[
-              { id: "about", label: "About" },
-              { id: "projects", label: "Projects" },
-              { id: "experience", label: "Experience" },
-              { id: "skills", label: "Skills" },
-              { id: "certifications", label: "Credentials" },
-              { id: "contact", label: "Contact" },
-            ].map(item => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                aria-current={
-                  activeSection === item.id ? "location" : undefined
-                }
-                className={`shrink-0 px-3 py-2 rounded-md text-sm font-medium transition-colors ${activeSection === item.id ? "text-primary bg-primary/10" : "text-secondary-text hover:text-primary hover:bg-primary/5"}`}
-              >
-                {item.label}
-              </a>
-            ))}
+            {NAV_ITEMS.map(item => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  aria-current={isActive ? "location" : undefined}
+                  className={`shrink-0 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                    isActive
+                      ? "bg-[#F0FDFA] text-[#0F766E] border border-[#CCFBF1]"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 border border-transparent"
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
           </div>
         </div>
       </nav>
@@ -134,465 +224,171 @@ export default function Home() {
       {/* Hero Section */}
       <section
         id="home"
-        className="relative min-h-screen flex items-center justify-center pt-24 pb-12 overflow-hidden"
+        className="relative bg-white border-b border-slate-200/80 overflow-hidden"
       >
-        {/* Subtle background gradient */}
-        <div className="absolute inset-0 bg-gradient-to-b from-background via-background to-elevated-surface" />
+        <div
+          aria-hidden="true"
+          className="dot-matrix-hero absolute inset-0 pointer-events-none"
+        />
 
-        {/* Subtle cyan glow - restrained */}
-        <div className="absolute top-1/4 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          {/* Left: Text Content */}
-          <div className="space-y-6">
-            <div className="space-y-3">
-              <p className="text-primary text-xs font-mono tracking-widest uppercase font-semibold">
-                Portfolio / 2026
-              </p>
-
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/30 w-fit">
-                <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                <span className="text-xs font-medium text-primary tracking-wide">
-                  Available for Internship · Starting January 2027
+        <div className="relative z-10 max-w-[1280px] mx-auto px-6 md:px-8 py-14 md:py-20 lg:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-10 lg:gap-14 items-center">
+            {/* Left: Text Content */}
+            <div className="space-y-5">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F0FDFA] border border-[#CCFBF1] w-fit max-w-full">
+                <span className="w-2 h-2 rounded-full bg-[#0D9488] shrink-0" />
+                <span className="text-xs sm:text-sm font-medium text-[#0F766E]">
+                  Incoming Business Analyst Intern @ Sunline Technology ·
+                  Graduating 2027
                 </span>
               </div>
 
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/5 border border-primary/20 w-fit">
-                <span className="text-xs font-medium text-secondary-text tracking-wide">
-                  MFU Co-operative Education · 4 Jan – 23 Apr 2027 · Open to
-                  relocation
-                </span>
+              <div className="space-y-3">
+                <h1 className="text-[44px] md:text-[52px] font-bold tracking-tight text-slate-900 leading-[1.1]">
+                  Phyo Thant Kyaw
+                </h1>
+                <p className="text-xl md:text-2xl font-semibold text-slate-800">
+                  <span className="underline decoration-[#0D9488]/60 decoration-[3px] underline-offset-[6px]">
+                    Data, AI &amp; Technical Systems Engineering
+                  </span>
+                </p>
               </div>
 
-              <h1 className="text-5xl lg:text-6xl font-bold text-main-text leading-tight tracking-tight">
-                Phyo Thant Kyaw
-              </h1>
-              <p className="text-xl text-primary font-semibold">
-                Software, Data & AI Engineering
+              <p className="text-base md:text-[17px] leading-relaxed text-slate-600 max-w-2xl">
+                I bridge business requirements, data pipelines, and AI/software
+                systems to build usable decision-support applications—from
+                computer vision quality inspection to financial rule-review and
+                GeoAI forecasting.
               </p>
-            </div>
 
-            <p className="text-secondary-text text-base leading-relaxed max-w-xl">
-              I turn data into applications people can use: prepare the inputs,
-              build the models and APIs, and connect them to clear interfaces.
-              My projects bring together Python, Java, SQL and AI.
-            </p>
-
-            {/* Main actions */}
-            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 pt-4">
-              <button
-                onClick={() =>
-                  document
-                    .getElementById("projects")
-                    ?.scrollIntoView({ behavior: "smooth" })
-                }
-                className="bg-primary text-background hover:bg-strong-cyan px-8 py-3 text-base font-semibold rounded-lg transition-all duration-300 hover:shadow-lg hover:shadow-primary/20"
-              >
-                View Projects
-              </button>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3 border-2 border-primary text-primary hover:bg-primary/10 rounded-lg transition-colors font-semibold text-sm"
-                  >
-                    <Download size={18} />
-                    Download CV
-                    <ChevronDown size={16} />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="start"
-                  sideOffset={8}
-                  className="w-64 max-w-[calc(100vw-2rem)] bg-card border-primary/30 p-2 rounded-xl"
+              {/* Main Actions */}
+              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    document
+                      .getElementById("projects")
+                      ?.scrollIntoView({ behavior: "smooth" })
+                  }
+                  className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-7 py-3 text-sm sm:text-base font-semibold rounded-lg transition-colors shadow-xs"
                 >
-                  <DropdownMenuLabel className="text-xs text-secondary-text font-medium px-3 pb-2">
-                    Choose a version · PDF
-                  </DropdownMenuLabel>
-                  {[
-                    ["Data Engineering CV", "DE_Engr_Pt_Resume.pdf"],
-                    ["AI Development CV", "AI_Eng_Pt_Resume.pdf"],
-                  ].map(([label, file]) => (
-                    <DropdownMenuItem
-                      key={file}
-                      asChild
-                      className="cursor-pointer px-3 py-3 rounded-lg focus:bg-primary/10 focus:text-primary"
+                  View Projects
+                </button>
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-slate-300 bg-white text-slate-800 hover:border-teal-600/50 hover:bg-[#F0FDFA] hover:text-[#0F766E] rounded-lg transition-colors font-semibold text-sm sm:text-base"
                     >
-                      <a
-                        href={`${import.meta.env.BASE_URL}${file}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        download={file}
+                      <Download size={17} className="text-[#0D9488]" />
+                      Download CV
+                      <ChevronDown size={16} className="text-slate-500" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="start"
+                    sideOffset={8}
+                    className="w-64 max-w-[calc(100vw-2rem)] bg-white border-slate-200 shadow-lg p-2 rounded-xl"
+                  >
+                    <DropdownMenuLabel className="text-xs text-slate-500 font-medium px-3 pb-2">
+                      Choose a version · PDF
+                    </DropdownMenuLabel>
+                    {[
+                      ["Data & AI Engineer CV", "Data_AI_Eng_Pt_Resume.pdf"],
+                      [
+                        "Technical Business Analyst CV",
+                        "Tech_BA_Pt_Resume.pdf",
+                      ],
+                    ].map(([label, file]) => (
+                      <DropdownMenuItem
+                        key={file}
+                        asChild
+                        className="cursor-pointer px-3 py-2.5 rounded-lg text-slate-700 focus:bg-[#F0FDFA] focus:text-[#0F766E]"
                       >
-                        <Download size={16} />
-                        {label}
-                      </a>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-
-            {/* Social Links */}
-            <div className="flex gap-3 pt-4">
-              <a
-                href="https://github.com/pt22-mfu"
-                aria-label="PT on GitHub"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-11 h-11 rounded-lg border border-primary/50 flex items-center justify-center hover:bg-primary/10 hover:border-primary transition-all duration-300"
-              >
-                <Github size={20} className="text-primary" />
-              </a>
-              <a
-                href="mailto:phyothantkyaw22.pku@gmail.com"
-                aria-label="Email PT"
-                className="w-11 h-11 rounded-lg border border-primary/50 flex items-center justify-center hover:bg-primary/10 hover:border-primary transition-all duration-300"
-              >
-                <Mail size={20} className="text-primary" />
-              </a>
-              <a
-                href="https://www.linkedin.com/in/phyo-thant-kyaw-2816332a4/"
-                aria-label="PT on LinkedIn"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-11 h-11 rounded-lg border border-primary/50 flex items-center justify-center hover:bg-primary/10 hover:border-primary transition-all duration-300"
-              >
-                <Linkedin size={20} className="text-primary" />
-              </a>
-            </div>
-          </div>
-
-          {/* Right: Profile Image */}
-          <div className="relative flex justify-center items-center lg:justify-end">
-            <div
-              className="w-72 h-72 lg:w-80 lg:h-80 rounded-2xl border border-primary/30 flex items-center justify-center overflow-hidden bg-elevated-surface"
-              style={{
-                boxShadow:
-                  "0 0 30px rgba(34, 211, 238, 0.15), inset 0 0 30px rgba(34, 211, 238, 0.05)",
-              }}
-            >
-              <img
-                src={`${import.meta.env.BASE_URL}profile-photo.png`}
-                alt="Phyo Thant Kyaw"
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Scroll Indicator */}
-        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-          <ChevronDown className="text-primary" size={32} />
-        </div>
-      </section>
-
-      {/* About Section */}
-      <section
-        id="about"
-        data-section
-        className={`py-24 relative transition-all duration-700 ${
-          visibleSections["about"]
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 translate-y-8"
-        }`}
-      >
-        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-16">
-            <div className="accent-bar w-16 mb-4" />
-            <h2 className="text-4xl font-bold text-text-white">About Me</h2>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-16">
-            {/* Main Bio */}
-            <div className="lg:col-span-2 space-y-8">
-              <div className="space-y-4">
-                <h3 className="text-xl font-bold text-primary">Who I Am</h3>
-                <p className="text-text-light text-base leading-relaxed">
-                  I am a fourth-year Computer Engineering student at Mae Fah
-                  Luang University with a GPAX of 3.84. My background combines
-                  engineering coursework, practical web and AI work at MLii, and
-                  deployed software and data projects.
-                </p>
+                        <a
+                          href={`${import.meta.env.BASE_URL}${file}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          download={file}
+                        >
+                          <Download size={15} />
+                          {label}
+                        </a>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
 
-              <div className="space-y-4">
-                <h3 className="text-xl font-bold text-primary">What I Build</h3>
-                <p className="text-text-light text-base leading-relaxed">
-                  I develop applications that connect data, analysis and usable
-                  interfaces. My recent projects include a PM2.5 prediction
-                  platform with multilingual AI guidance and a Java-based
-                  transaction review system with evidence-grounded explanations.
-                </p>
-              </div>
-
-              <div className="space-y-4">
-                <h3 className="text-xl font-bold text-primary">
-                  Current Focus
-                </h3>
-                <p className="text-text-light text-base leading-relaxed">
-                  I am seeking a full-time university co-op starting January
-                  2027 in software development, data engineering or AI
-                  integration. I want to contribute useful work, learn
-                  production workflows and improve through feedback from
-                  experienced engineers.
-                </p>
+              {/* Social Links */}
+              <div className="flex items-center gap-3 pt-2">
+                <a
+                  href="https://github.com/pt22-mfu"
+                  aria-label="PT on GitHub"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-10 h-10 rounded-lg border border-slate-200 bg-white flex items-center justify-center text-slate-600 hover:border-teal-600/40 hover:bg-[#F0FDFA] hover:text-[#0D9488] transition-colors"
+                >
+                  <Github size={18} />
+                </a>
+                <a
+                  href="mailto:phyothantkyaw22.pku@gmail.com"
+                  aria-label="Email PT"
+                  className="w-10 h-10 rounded-lg border border-slate-200 bg-white flex items-center justify-center text-slate-600 hover:border-teal-600/40 hover:bg-[#F0FDFA] hover:text-[#0D9488] transition-colors"
+                >
+                  <Mail size={18} />
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/phyo-thant-kyaw-2816332a4/"
+                  aria-label="PT on LinkedIn"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-10 h-10 rounded-lg border border-slate-200 bg-white flex items-center justify-center text-slate-600 hover:border-teal-600/40 hover:bg-[#F0FDFA] hover:text-[#0D9488] transition-colors"
+                >
+                  <Linkedin size={18} />
+                </a>
               </div>
             </div>
 
-            {/* Stats */}
-            <div className="space-y-6">
-              <div className="bg-card rounded-lg p-6 border border-border-subtle hover:border-primary/50 transition-all duration-300">
-                <p className="text-text-muted text-xs mb-3 font-semibold uppercase tracking-wide">
-                  Current Status
-                </p>
-                <p className="text-3xl font-bold text-primary mb-1">4th Year</p>
-                <p className="text-text-muted text-sm">Computer Engineering</p>
-              </div>
-
-              <div className="bg-card rounded-lg p-6 border border-border-subtle hover:border-primary/50 transition-all duration-300">
-                <p className="text-text-muted text-xs mb-3 font-semibold uppercase tracking-wide">
-                  Expected Graduation
-                </p>
-                <p className="text-3xl font-bold text-primary mb-1">2027</p>
-                <p className="text-text-muted text-sm">
-                  Mae Fah Luang University
-                </p>
-              </div>
-
-              <div className="bg-card rounded-lg p-6 border border-border-subtle hover:border-primary/50 transition-all duration-300">
-                <p className="text-text-muted text-xs mb-3 font-semibold uppercase tracking-wide">
-                  Academic performance
-                </p>
-                <p className="text-3xl font-bold text-primary mb-1">3.84</p>
-                <p className="text-text-muted text-sm">Current GPAX / 4.00</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Academic Background Section */}
-      <section
-        id="education"
-        data-section
-        className={`pb-24 relative transition-all duration-700 ${
-          visibleSections["education"]
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 translate-y-8"
-        }`}
-      >
-        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-16">
-            <div className="accent-bar w-16 mb-4" />
-            <h2 className="text-3xl font-bold text-text-white">
-              Academic Background
-            </h2>
-          </div>
-
-          <div className="relative">
-            <div className="space-y-12">
-              {/* MFU - Current */}
-              <div className="flex gap-4 sm:gap-8">
-                <div className="flex flex-col items-center shrink-0">
-                  <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-background font-bold text-lg">
-                    2023
-                  </div>
-                  <div className="w-1 h-32 bg-gradient-to-b from-primary to-primary/30 mt-4" />
-                </div>
-                <div className="bg-card rounded-lg p-6 border border-primary/30 flex-grow">
-                  <div className="flex items-start gap-4 mb-4">
-                    <img
-                      src={`${import.meta.env.BASE_URL}mfu-logo.png`}
-                      alt="MFU Logo"
-                      className="w-14 h-14 object-contain flex-shrink-0"
-                    />
-                    <div className="flex-grow">
-                      <p className="text-primary text-sm font-semibold mb-2">
-                        Currently Enrolled
-                      </p>
-                      <h3 className="text-xl font-bold text-text-white mb-1">
-                        Bachelor of Engineering – Computer Engineering
-                      </h3>
-                      <p className="text-text-muted text-sm">
-                        Mae Fah Luang University (MFU), Chiang Rai, Thailand
-                      </p>
-                    </div>
-                  </div>
-                  <div className="space-y-2 text-sm text-text-light">
-                    <p>
-                      <span className="text-primary font-semibold">
-                        Status:
-                      </span>{" "}
-                      Currently 4th Year Student
-                    </p>
-                    <p>
-                      <span className="text-primary font-semibold">GPAX:</span>{" "}
-                      <span className="text-primary font-bold">3.84</span>
-                    </p>
-                    <p>
-                      <span className="text-primary font-semibold">Focus:</span>{" "}
-                      Software Development, Data Engineering & AI
-                    </p>
-                    <p>
-                      <span className="text-primary font-semibold">
-                        Expected Graduation:
-                      </span>{" "}
-                      2027
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* MTU - Previous */}
-              <div className="flex gap-4 sm:gap-8">
-                <div className="flex flex-col items-center shrink-0">
-                  <div className="w-12 h-12 rounded-full bg-primary/50 flex items-center justify-center text-background font-bold text-lg">
-                    2019
-                  </div>
-                </div>
-                <div className="bg-card rounded-lg p-6 border border-border-subtle flex-grow">
-                  <div className="flex items-start gap-4 mb-4">
-                    <img
-                      src="https://upload.wikimedia.org/wikipedia/en/1/11/Logo_of_MTU.png"
-                      alt="MTU Logo"
-                      className="w-14 h-14 object-contain flex-shrink-0"
-                    />
-                    <div className="flex-grow">
-                      <h3 className="text-xl font-bold text-text-white mb-1">
-                        Bachelor of Engineering – Electronics Engineering
-                      </h3>
-                      <p className="text-text-muted text-sm">
-                        Mandalay Technological University (MTU/MIT), Myanmar
-                      </p>
-                    </div>
-                  </div>
-                  <div className="space-y-2 text-sm text-text-light">
-                    <p>
-                      <span className="text-primary font-semibold">
-                        Period:
-                      </span>{" "}
-                      Dec 2016 – Sep 2019
-                    </p>
-                    <p>
-                      <span className="text-primary font-semibold">
-                        Status:
-                      </span>{" "}
-                      Completed up to 3rd Year
-                    </p>
-                    <p>
-                      <span className="text-primary font-semibold">GPA:</span>{" "}
-                      3.04
-                    </p>
-                    <p className="text-text-muted">
-                      Strong foundation in engineering principles, circuit
-                      design, and technical problem-solving.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Experience Section */}
-      <section
-        id="experience"
-        data-section
-        className={`py-24 relative transition-all duration-700 ${
-          visibleSections["experience"]
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 translate-y-8"
-        }`}
-      >
-        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-16">
-            <div className="accent-bar w-16 mb-4" />
-            <h2 className="text-3xl font-bold text-text-white">Experience</h2>
-          </div>
-
-          <div className="bg-card rounded-lg border-2 border-primary/30 p-8 hover:border-primary/60 transition-all duration-300">
-            <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-4">
-              <div className="flex items-start gap-4 min-w-0">
+            {/* Right: Profile Image */}
+            <div className="flex justify-center lg:justify-end">
+              <div className="w-64 h-72 sm:w-72 sm:h-80 lg:w-80 lg:h-[360px] rounded-2xl border border-slate-200 bg-white p-2 shadow-md">
                 <img
-                  src={`${import.meta.env.BASE_URL}mfu-logo.png`}
-                  alt="Mae Fah Luang University logo"
-                  width={56}
-                  height={56}
-                  loading="lazy"
-                  className="w-14 h-14 shrink-0 object-contain rounded-lg bg-white p-1"
+                  src={`${import.meta.env.BASE_URL}profile-photo.png`}
+                  alt="Phyo Thant Kyaw"
+                  width={896}
+                  height={1170}
+                  className="w-full h-full object-cover object-top rounded-xl bg-slate-100"
                 />
-                <div className="min-w-0">
-                  <h3 className="text-xl font-bold text-text-white">
-                    Work Assistant — Web & AI Projects
-                  </h3>
-                  <p className="text-primary mt-2 font-semibold text-sm">
-                    MFU Learning Innovation Institute (MLii)
-                  </p>
-                </div>
               </div>
-              <p className="text-text-muted text-sm font-semibold flex-shrink-0">
-                May 2026 – Jul 2026
-              </p>
             </div>
-
-            <ul className="space-y-3 text-text-light text-base">
-              <li className="flex gap-3">
-                <span className="text-primary font-bold">•</span>
-                <span>
-                  Designed a hybrid feedback approach for a nursing-learning
-                  platform, combining rule-based checks with Gemini
-                  explanations. Full backend integration remains pending.
-                </span>
-              </li>
-              <li className="flex gap-3">
-                <span className="text-primary font-bold">•</span>
-                <span>
-                  Wrote the Software Requirements Specification and built a
-                  working UI prototype with Next.js, TypeScript and Tailwind
-                  CSS. Reviewed the interface and requirements with nursing
-                  lecturers.
-                </span>
-              </li>
-              <li className="flex gap-3">
-                <span className="text-primary font-bold">•</span>
-                <span>
-                  Designed the PostgreSQL/Supabase schema, access controls and
-                  API structure; planned caching with Upstash Redis and prepared
-                  documentation for the implementation.
-                </span>
-              </li>
-            </ul>
           </div>
         </div>
       </section>
 
-      {/* Projects Section */}
+      {/* Selected Work & More Projects */}
       <section
         id="projects"
         data-section
-        className={`py-24 relative transition-all duration-700 ${
-          visibleSections["projects"]
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 translate-y-8"
-        }`}
+        className="py-16 md:py-20 border-b border-slate-200/70"
       >
-        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-16">
-            <div className="accent-bar w-16 mb-4" />
-            <h2 className="text-3xl font-bold text-text-white">
+        <div className="max-w-[1280px] mx-auto px-6 md:px-8">
+          <div className="mb-10">
+            <div className="accent-bar w-12 mb-3.5" />
+            <h2 className="text-[28px] md:text-[32px] font-bold tracking-tight text-slate-900">
               Selected Work
             </h2>
-            <p className="text-secondary-text mt-4 max-w-2xl">
-              Start with two deployed applications. See the problem, what I
-              built and the results, then explore the live demos or code.
+            <p className="text-base md:text-[17px] leading-relaxed text-slate-600 mt-2.5 max-w-2xl">
+              Start with three deployed applications. Explore the problem,
+              engineering decisions, and live systems.
             </p>
           </div>
 
           <FeaturedProjects onShowPm25={() => setSelectedProject("mfu-pm25")} />
-          <h3 className="text-xl font-semibold text-text-white mt-14 mb-6">
-            More projects & prototypes
+
+          <h3 className="text-xl font-bold tracking-tight text-slate-900 mt-14 mb-5">
+            More projects &amp; prototypes
           </h3>
           <SupportingProjects
             onShowTriNode={() => setSelectedProject("chiang-mai")}
@@ -600,209 +396,601 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Tech Stack Section */}
+      {/* Experience Section */}
       <section
-        id="skills"
+        id="experience"
         data-section
-        className={`py-24 relative transition-all duration-700 ${
-          visibleSections["skills"]
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 translate-y-8"
-        }`}
+        className="py-16 md:py-20 bg-white border-b border-slate-200/70"
       >
-        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-16">
-            <div className="accent-bar w-16 mb-4" />
-            <h2 className="text-3xl font-bold text-text-white">Tech Stack</h2>
+        <div className="max-w-[1280px] mx-auto px-6 md:px-8">
+          <div className="mb-10">
+            <div className="accent-bar w-12 mb-3.5" />
+            <h2 className="text-[28px] md:text-[32px] font-bold tracking-tight text-slate-900">
+              Experience
+            </h2>
           </div>
 
-          {/* Data Engineering */}
-          <div className="mb-16">
-            <h3 className="text-primary text-lg font-bold mb-6 flex items-center gap-2">
-              <Database size={20} /> Programming
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                { name: "Python", icon: Code2 },
-                { name: "Java", icon: Code2 },
-                { name: "TypeScript", icon: Code2 },
-                { name: "SQL", icon: Database },
-              ].map(tech => {
-                const IconComponent = tech.icon;
-                return (
-                  <div
-                    key={tech.name}
-                    className="bg-card rounded-lg p-5 border border-border-subtle hover:border-primary/50 transition-all duration-300 hover:bg-card/80"
-                  >
-                    <IconComponent size={24} className="text-primary mb-3" />
-                    <span className="text-text-white font-semibold text-sm">
-                      {tech.name}
-                    </span>
+          <div className="space-y-5">
+            {/* 1. Sunline Technology */}
+            <article className="bg-white rounded-xl border border-slate-200 p-6 md:p-7 hover:border-teal-600/40 hover:shadow-md transition-all">
+              <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-4">
+                <div className="flex items-start gap-4">
+                  <img
+                    src={`${import.meta.env.BASE_URL}sunline-logo.png`}
+                    alt="Sunline Technology (Thailand) Limited logo"
+                    width={48}
+                    height={48}
+                    loading="lazy"
+                    className="w-12 h-12 shrink-0 object-contain rounded-xl border border-slate-200 bg-white p-1.5"
+                  />
+                  <div>
+                    <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+                      Business Analyst Intern (Incoming Co-op)
+                    </h3>
+                    <p className="text-sm font-semibold text-[#0D9488] mt-1">
+                      Sunline Technology (Thailand) Limited
+                    </p>
                   </div>
-                );
-              })}
-            </div>
-          </div>
+                </div>
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F0FDFA] border border-[#CCFBF1] text-[#0F766E] text-xs font-semibold w-fit shrink-0">
+                  Jan 2027 – Apr 2027 · Bangkok
+                </span>
+              </div>
 
-          {/* Data & Databases */}
-          <div className="mb-16">
-            <h3 className="text-primary text-lg font-bold mb-6 flex items-center gap-2">
-              <Database size={20} /> Data & Databases
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                { name: "SQL", icon: Database },
-                { name: "BigQuery", icon: BarChart3 },
-                { name: "Apache Spark", icon: Flame },
-                { name: "Pandas / NumPy", icon: LayoutGrid },
-                { name: "PostgreSQL / Supabase", icon: Database },
-                { name: "ETL Pipelines", icon: GitBranch },
-              ].map(tech => {
-                const IconComponent = tech.icon;
-                return (
-                  <div
-                    key={tech.name}
-                    className="bg-card rounded-lg p-5 border border-border-subtle hover:border-primary/50 transition-all duration-300 hover:bg-card/80"
-                  >
-                    <IconComponent size={24} className="text-primary mb-3" />
-                    <span className="text-text-white font-semibold text-sm">
-                      {tech.name}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+              <ul className="space-y-2.5 text-slate-600 text-base leading-relaxed">
+                <li className="flex gap-3">
+                  <span className="text-[#0D9488] font-bold">•</span>
+                  <span>
+                    Incoming 16-week Co-operative Education internship in
+                    Enterprise Core Banking &amp; FinTech Solutions (supporting
+                    major Thai commercial banking workflows).
+                  </span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="text-[#0D9488] font-bold">•</span>
+                  <span>
+                    Focusing on business requirement analysis, functional
+                    specifications, and technical system integration across
+                    enterprise banking workflows.
+                  </span>
+                </li>
+              </ul>
+            </article>
 
-          {/* AI & Machine Learning */}
-          <div className="mb-16">
-            <h3 className="text-primary text-lg font-bold mb-6 flex items-center gap-2">
-              <Sparkles size={20} /> AI & Machine Learning
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                { name: "Generative AI & LLMs", icon: Brain },
-                { name: "LangChain", icon: Link2 },
-                { name: "Google Gemini", icon: Sparkles },
-                { name: "PyTorch", icon: Flame },
-                { name: "TensorFlow", icon: Zap },
-                { name: "Scikit-learn", icon: BarChart3 },
-                { name: "RAG Systems", icon: BookOpen },
-                { name: "Model Optimization", icon: Cpu },
-                { name: "LightGBM / XGBoost", icon: BarChart3 },
-              ].map(tech => {
-                const IconComponent = tech.icon;
-                return (
-                  <div
-                    key={tech.name}
-                    className="bg-card rounded-lg p-5 border border-border-subtle hover:border-primary/50 transition-all duration-300 hover:bg-card/80"
-                  >
-                    <IconComponent size={24} className="text-primary mb-3" />
-                    <span className="text-text-white font-semibold text-sm">
-                      {tech.name}
-                    </span>
+            {/* 2. Swipe 2 Study */}
+            <article className="bg-white rounded-xl border border-slate-200 p-6 md:p-7 hover:border-teal-600/40 hover:shadow-md transition-all">
+              <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-4">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 shrink-0 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-[#0D9488]">
+                    <Globe size={22} />
                   </div>
-                );
-              })}
-            </div>
-          </div>
+                  <div>
+                    <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+                      Freelance Technical Reviewer &amp; Developer
+                    </h3>
+                    <p className="text-sm font-semibold text-[#0D9488] mt-1">
+                      <a
+                        href="https://app.swipe2study.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 hover:underline"
+                      >
+                        Swipe 2 Study (app.swipe2study.com)
+                        <ExternalLink size={13} />
+                      </a>
+                    </p>
+                  </div>
+                </div>
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold w-fit shrink-0">
+                  2026 – Present
+                </span>
+              </div>
 
-          {/* Web & Cloud */}
-          <div className="mb-16">
-            <h3 className="text-primary text-lg font-bold mb-6 flex items-center gap-2">
-              <Cloud size={20} /> Web Development & Cloud
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                { name: "Streamlit", icon: LayoutGrid },
-                { name: "Google Cloud", icon: Cloud },
-                { name: "Docker", icon: Code2 },
-                { name: "Git / GitHub", icon: GitBranch },
-                { name: "Spring Boot / REST APIs", icon: Code2 },
-                { name: "React", icon: LayoutGrid },
-                { name: "Render", icon: Cloud },
-              ].map(tech => {
-                const IconComponent = tech.icon;
-                return (
-                  <div
-                    key={tech.name}
-                    className="bg-card rounded-lg p-5 border border-border-subtle hover:border-primary/50 transition-all duration-300 hover:bg-card/80"
-                  >
-                    <IconComponent size={24} className="text-primary mb-3" />
-                    <span className="text-text-white font-semibold text-sm">
-                      {tech.name}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+              <ul className="space-y-2.5 text-slate-600 text-base leading-relaxed">
+                <li className="flex gap-3">
+                  <span className="text-[#0D9488] font-bold">•</span>
+                  <span>
+                    Technical reviewer, planner, and web developer for an
+                    interactive language-learning platform (HSK1 / JLPT N5
+                    readiness).
+                  </span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="text-[#0D9488] font-bold">•</span>
+                  <span>
+                    Resolved cross-browser WebKit/Safari flashcard UI issues and
+                    maintained deployment workflows across Vercel, Supabase, and
+                    GitHub Actions.
+                  </span>
+                </li>
+              </ul>
+            </article>
 
-          {/* Tools & Platforms */}
-          <div>
-            <h3 className="text-primary text-lg font-bold mb-6 flex items-center gap-2">
-              <Zap size={20} /> Tools & Platforms
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                { name: "Airflow", icon: Zap },
-                { name: "Power BI", icon: BarChart3 },
-                { name: "Tableau", icon: Gauge },
-                { name: "Google Colab", icon: Code2 },
-              ].map(tech => {
-                const IconComponent = tech.icon;
-                return (
-                  <div
-                    key={tech.name}
-                    className="bg-card rounded-lg p-5 border border-border-subtle hover:border-primary/50 transition-all duration-300 hover:bg-card/80"
-                  >
-                    <IconComponent size={24} className="text-primary mb-3" />
-                    <span className="text-text-white font-semibold text-sm">
-                      {tech.name}
-                    </span>
+            {/* 3. MLii */}
+            <article className="bg-white rounded-xl border border-slate-200 p-6 md:p-7 hover:border-teal-600/40 hover:shadow-md transition-all">
+              <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-4">
+                <div className="flex items-start gap-4">
+                  <img
+                    src={`${import.meta.env.BASE_URL}mfu-logo.png`}
+                    alt="Mae Fah Luang University logo"
+                    width={48}
+                    height={48}
+                    loading="lazy"
+                    className="w-12 h-12 shrink-0 object-contain rounded-xl border border-slate-200 bg-white p-1"
+                  />
+                  <div>
+                    <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+                      Work Assistant — Web &amp; AI Projects
+                    </h3>
+                    <p className="text-sm font-semibold text-[#0D9488] mt-1">
+                      MFU Learning Innovation Institute (MLii)
+                    </p>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold w-fit shrink-0">
+                  May 2026 – Jul 2026
+                </span>
+              </div>
+
+              <ul className="space-y-2.5 text-slate-600 text-base leading-relaxed">
+                <li className="flex gap-3">
+                  <span className="text-[#0D9488] font-bold">•</span>
+                  <span>
+                    Designed a hybrid feedback approach for a nursing-learning
+                    platform, combining rule-based checks with Gemini
+                    explanations. Full backend integration remains pending.
+                  </span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="text-[#0D9488] font-bold">•</span>
+                  <span>
+                    Wrote the Software Requirements Specification and built a
+                    working UI prototype with Next.js, TypeScript and Tailwind
+                    CSS. Reviewed the interface and requirements with nursing
+                    lecturers.
+                  </span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="text-[#0D9488] font-bold">•</span>
+                  <span>
+                    Designed the PostgreSQL/Supabase schema, access controls and
+                    API structure; planned caching with Upstash Redis and
+                    prepared documentation for the implementation.
+                  </span>
+                </li>
+              </ul>
+            </article>
           </div>
         </div>
       </section>
 
-      {/* Languages Section */}
+      {/* Compact Tech Stack Matrix */}
       <section
-        id="languages"
+        id="skills"
         data-section
-        className={`py-24 relative transition-all duration-700 ${
-          visibleSections["languages"]
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 translate-y-8"
-        }`}
+        className="py-16 md:py-20 border-b border-slate-200/70"
       >
-        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-16">
-            <div className="accent-bar w-16 mb-4" />
-            <h2 className="text-3xl font-bold text-text-white">Languages</h2>
+        <div className="max-w-[1280px] mx-auto px-6 md:px-8">
+          <div className="mb-8">
+            <div className="accent-bar w-12 mb-3.5" />
+            <h2 className="text-[28px] md:text-[32px] font-bold tracking-tight text-slate-900">
+              Tech Stack
+            </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              { name: "English", level: "Fluent" },
-              { name: "Myanmar", level: "Native / Fluent" },
-              { name: "Thai", level: "Basic" },
-            ].map(lang => (
+          <div className="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-200 shadow-xs">
+            {TECH_ROWS.map(row => (
               <div
-                key={lang.name}
-                className="bg-card rounded-lg p-6 border border-border-subtle hover:border-primary transition-all duration-300"
+                key={row.category}
+                className="flex flex-col md:flex-row md:items-center gap-3 md:gap-8 px-6 py-4"
               >
-                <h3 className="text-primary font-bold mb-2 text-base">
-                  {lang.name}
-                </h3>
-                <p className="text-text-muted text-sm">{lang.level}</p>
+                <div className="md:w-[200px] shrink-0 text-sm font-semibold text-slate-900">
+                  {row.category}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {row.items.map(tech => {
+                    const IconComponent = tech.icon;
+                    return (
+                      <span
+                        key={tech.name}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 hover:border-teal-600/40 hover:bg-[#F0FDFA] hover:text-[#0F766E] transition-colors"
+                      >
+                        <IconComponent size={14} className="text-[#0D9488]" />
+                        {tech.name}
+                      </span>
+                    );
+                  })}
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
+
+      {/* About Me & Academic Background */}
+      <section
+        id="about"
+        data-section
+        className="py-16 md:py-20 bg-white border-b border-slate-200/70"
+      >
+        <div className="max-w-[1280px] mx-auto px-6 md:px-8">
+          <div className="mb-10">
+            <div className="accent-bar w-12 mb-3.5" />
+            <h2 className="text-[28px] md:text-[32px] font-bold tracking-tight text-slate-900">
+              About Me &amp; Academic Background
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
+            {/* Left: Main Bio */}
+            <div className="lg:col-span-2 space-y-6">
+              <div>
+                <h3 className="text-lg font-bold text-[#0D9488] mb-2">
+                  Who I Am
+                </h3>
+                <p className="text-slate-600 text-base md:text-[17px] leading-relaxed">
+                  I am a fourth-year Computer Engineering student at Mae Fah
+                  Luang University with a GPAX of 3.84. My background combines
+                  engineering coursework, practical web and AI delivery at MLii,
+                  freelance product engineering, and deployed software and data
+                  systems.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-lg font-bold text-[#0D9488] mb-2">
+                  What I Build
+                </h3>
+                <p className="text-slate-600 text-base md:text-[17px] leading-relaxed">
+                  I translate domain requirements into reliable data pipelines and
+                  decision-support applications—spanning my two-stage Pump
+                  Impeller QC computer vision station, the MFU PM2.5 GeoAI
+                  forecasting platform with multilingual guidance, and the
+                  Java-based RiskDesk transaction review system.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-lg font-bold text-[#0D9488] mb-2">
+                  Current Focus
+                </h3>
+                <p className="text-slate-600 text-base md:text-[17px] leading-relaxed">
+                  Joining Sunline Technology (Thailand) as a Business Analyst
+                  Co-op Intern (Jan–Apr 2027) in core banking solutions, and
+                  preparing for full-time 2027 graduation roles across Data, AI,
+                  and Technical Systems Engineering.
+                </p>
+              </div>
+            </div>
+
+            {/* Right: Quick Profile Card */}
+            <aside className="bg-slate-50 border border-slate-200 rounded-2xl p-6 divide-y divide-slate-200 h-fit">
+              <div className="pb-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Current Standing
+                </p>
+                <p className="text-xl font-bold text-slate-900 mt-1">
+                  4th Year · Computer Engineering
+                </p>
+              </div>
+
+              <div className="py-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Expected Graduation
+                </p>
+                <p className="text-xl font-bold text-slate-900 mt-1">
+                  2027 · Mae Fah Luang University
+                </p>
+              </div>
+
+              <div className="py-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Academic Performance
+                </p>
+                <p className="text-xl font-bold text-[#0D9488] mt-1">
+                  GPAX 3.84 / 4.00
+                </p>
+              </div>
+
+              <div className="pt-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Languages
+                </p>
+                <p className="text-sm font-medium text-slate-700 mt-1.5 leading-relaxed">
+                  English (Fluent) · Myanmar (Native) · Thai &amp; Japanese
+                  (Basic)
+                </p>
+              </div>
+            </aside>
+          </div>
+
+          {/* Academic Background */}
+          <div className="mt-12 pt-10 border-t border-slate-200">
+            <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+              <GraduationCap size={20} className="text-[#0D9488]" />
+              Education
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* MFU */}
+              <div className="bg-white rounded-xl p-6 border border-slate-200 hover:border-teal-600/40 hover:shadow-md transition-all">
+                <div className="flex items-start gap-4 mb-4">
+                  <img
+                    src={`${import.meta.env.BASE_URL}mfu-logo.png`}
+                    alt="Mae Fah Luang University Logo"
+                    width={52}
+                    height={52}
+                    loading="lazy"
+                    className="w-13 h-13 object-contain shrink-0 rounded-lg border border-slate-200 p-1 bg-white"
+                  />
+                  <div>
+                    <span className="inline-block text-xs font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#CCFBF1] px-2.5 py-0.5 rounded-full mb-1.5">
+                      2023 – Expected 2027
+                    </span>
+                    <h4 className="text-lg font-bold text-slate-900 leading-snug">
+                      Bachelor of Engineering – Computer Engineering
+                    </h4>
+                    <p className="text-slate-500 text-sm mt-0.5">
+                      Mae Fah Luang University (MFU), Chiang Rai, Thailand
+                    </p>
+                  </div>
+                </div>
+                <div className="space-y-1.5 text-sm text-slate-600 border-t border-slate-100 pt-3">
+                  <p>
+                    <strong className="text-slate-900">Standing:</strong> 4th
+                    Year Student ·{" "}
+                    <strong className="text-[#0D9488]">GPAX: 3.84</strong>
+                  </p>
+                  <p>
+                    <strong className="text-slate-900">Focus:</strong> Software
+                    Development, Data Engineering &amp; AI
+                  </p>
+                </div>
+              </div>
+
+              {/* MTU */}
+              <div className="bg-white rounded-xl p-6 border border-slate-200 hover:border-teal-600/40 hover:shadow-md transition-all">
+                <div className="flex items-start gap-4 mb-4">
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/en/1/11/Logo_of_MTU.png"
+                    alt="Mandalay Technological University Logo"
+                    width={52}
+                    height={52}
+                    loading="lazy"
+                    className="w-13 h-13 object-contain shrink-0 rounded-lg border border-slate-200 p-1 bg-white"
+                  />
+                  <div>
+                    <span className="inline-block text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full mb-1.5">
+                      Dec 2016 – Sep 2019
+                    </span>
+                    <h4 className="text-lg font-bold text-slate-900 leading-snug">
+                      Bachelor of Engineering – Electronics Engineering
+                    </h4>
+                    <p className="text-slate-500 text-sm mt-0.5">
+                      Mandalay Technological University (MTU/MIT), Myanmar
+                    </p>
+                  </div>
+                </div>
+                <div className="space-y-1.5 text-sm text-slate-600 border-t border-slate-100 pt-3">
+                  <p>
+                    <strong className="text-slate-900">Status:</strong>{" "}
+                    Completed up to 3rd Year ·{" "}
+                    <strong className="text-slate-900">GPA: 3.04</strong>
+                  </p>
+                  <p>
+                    Foundation in engineering principles, circuit design, and
+                    technical problem-solving.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Certifications Section */}
+      <section
+        id="credentials"
+        data-section
+        className="py-16 md:py-20 border-b border-slate-200/70"
+      >
+        <div className="max-w-[1280px] mx-auto px-6 md:px-8">
+          <div className="mb-10">
+            <div className="accent-bar w-12 mb-3.5" />
+            <h2 className="text-[28px] md:text-[32px] font-bold tracking-tight text-slate-900">
+              Certifications &amp; Credentials
+            </h2>
+            <p className="text-slate-600 text-base mt-2">
+              Professional certifications in data engineering, cloud
+              warehousing, analytics, and SQL.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {CERTIFICATIONS.map(cert => (
+              <a
+                key={cert.title}
+                href={cert.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group bg-white rounded-xl border border-slate-200 p-5 hover:border-teal-600/40 hover:shadow-md transition-all flex items-start gap-4"
+              >
+                <div className="shrink-0 w-16 h-16 bg-slate-50 rounded-lg flex items-center justify-center border border-slate-200 p-2">
+                  <img
+                    src={`${import.meta.env.BASE_URL}${cert.logoFile}`}
+                    alt={cert.issuer}
+                    loading="lazy"
+                    className="w-full h-full object-contain"
+                    onError={e => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                </div>
+
+                <div className="flex-grow min-w-0">
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <p className="text-[#0D9488] uppercase tracking-wider text-xs font-semibold">
+                      {cert.issuer}
+                    </p>
+                    <span className="text-xs font-medium text-slate-500">
+                      {cert.date}
+                    </span>
+                  </div>
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#0D9488] transition-colors leading-snug mb-3">
+                    {cert.title}
+                  </h3>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap gap-1.5">
+                      {cert.tags.map(tag => (
+                        <span
+                          key={tag}
+                          className="inline-block bg-[#F0FDFA] border border-[#CCFBF1] text-[#0F766E] rounded-full px-2.5 py-0.5 text-xs font-medium"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 group-hover:text-[#0D9488] transition-colors">
+                      Verify <ExternalLink size={13} />
+                    </span>
+                  </div>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Activities Section */}
+      <section
+        id="activities"
+        data-section
+        className="py-16 md:py-20 bg-white border-b border-slate-200/70"
+      >
+        <div className="max-w-[1280px] mx-auto px-6 md:px-8">
+          <div className="mb-10">
+            <div className="accent-bar w-12 mb-3.5" />
+            <h2 className="text-[28px] md:text-[32px] font-bold tracking-tight text-slate-900">
+              Activities &amp; Experiential Learning
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {ACTIVITIES.map(activity => (
+              <article
+                key={activity.title}
+                className="bg-white rounded-xl border border-slate-200 overflow-hidden hover:border-teal-600/40 hover:shadow-md transition-all flex flex-col"
+              >
+                <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100 border-b border-slate-200">
+                  <img
+                    src={`${import.meta.env.BASE_URL}${activity.imageFile}`}
+                    alt={activity.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+                <div className="p-6 flex flex-col flex-grow space-y-3">
+                  <p className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0D9488]">
+                    {activity.date}
+                  </p>
+                  <h3 className="text-xl font-bold text-slate-900 leading-snug">
+                    {activity.title}
+                  </h3>
+                  <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                    {activity.summary}
+                  </p>
+                  <div className="mt-auto pt-4 border-t border-slate-100">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#0D9488] mb-1">
+                      Key Takeaway
+                    </p>
+                    <p className="text-slate-600 text-sm">{activity.takeaway}</p>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Contact CTA & Minimal Footer */}
+      <footer
+        id="contact"
+        data-section
+        className="relative bg-white overflow-hidden"
+      >
+        <div
+          aria-hidden="true"
+          className="dot-matrix-contact absolute inset-0 pointer-events-none"
+        />
+
+        <div className="relative z-10 max-w-[1280px] mx-auto px-6 md:px-8 pt-16 md:pt-20 pb-10">
+          <div className="text-center max-w-2xl mx-auto space-y-5">
+            <h2 className="text-[28px] md:text-[32px] font-bold tracking-tight text-slate-900">
+              Let&apos;s build something{" "}
+              <span className="text-[#0D9488]">data-driven</span>
+            </h2>
+            <p className="text-slate-600 text-base md:text-[17px] leading-relaxed">
+              Open to connecting on Data Engineering, Applied AI, and Technical
+              Business Analysis projects—and full-time opportunities following
+              graduation in 2027.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-3.5 justify-center pt-3">
+              <a
+                href="mailto:phyothantkyaw22.pku@gmail.com"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-lg transition-colors font-semibold text-sm sm:text-base shadow-xs"
+              >
+                <Mail size={18} />
+                Email Me
+              </a>
+              <a
+                href="https://github.com/pt22-mfu"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-slate-300 bg-white text-slate-800 hover:border-teal-600/50 hover:bg-[#F0FDFA] hover:text-[#0F766E] rounded-lg transition-colors font-semibold text-sm sm:text-base"
+              >
+                <Github size={18} />
+                GitHub Profile
+              </a>
+              <a
+                href="https://www.linkedin.com/in/phyo-thant-kyaw-2816332a4/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-slate-300 bg-white text-slate-800 hover:border-teal-600/50 hover:bg-[#F0FDFA] hover:text-[#0F766E] rounded-lg transition-colors font-semibold text-sm sm:text-base"
+              >
+                <Linkedin size={18} />
+                LinkedIn
+              </a>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-200 mt-14 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500">
+            <p>
+              © {new Date().getFullYear()} Phyo Thant Kyaw. Built with React,
+              TypeScript &amp; Tailwind CSS.
+            </p>
+            <div className="flex items-center gap-5">
+              <a
+                href="#projects"
+                className="hover:text-[#0D9488] transition-colors"
+              >
+                Projects
+              </a>
+              <a
+                href="#experience"
+                className="hover:text-[#0D9488] transition-colors"
+              >
+                Experience
+              </a>
+              <a
+                href="#credentials"
+                className="hover:text-[#0D9488] transition-colors"
+              >
+                Credentials
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
 
       {/* Project Details Modal */}
       {selectedProject && (
@@ -815,29 +1003,32 @@ export default function Home() {
           <DialogContent
             aria-describedby={undefined}
             showCloseButton={false}
-            className="bg-card rounded-xl border-primary/50 sm:max-w-3xl max-h-[90vh] overflow-y-auto p-0 block"
+            className="bg-white rounded-2xl border border-slate-200 text-slate-900 sm:max-w-3xl max-h-[90vh] overflow-y-auto p-0 block shadow-xl"
           >
-            <div className="sticky top-0 bg-card border-b border-primary/30 flex items-center justify-between p-6">
-              <DialogTitle className="text-2xl font-bold text-text-white">
+            <div className="sticky top-0 bg-white/95 backdrop-blur border-b border-slate-200 flex items-center justify-between p-5 sm:p-6">
+              <DialogTitle className="text-xl sm:text-2xl font-bold text-slate-900">
                 {selectedProject === "mfu-pm25"
                   ? "MFU PM2.5 GeoAI Warning System"
                   : "Chiang Mai Tri-Node Zone"}
               </DialogTitle>
               <button
+                type="button"
                 aria-label="Close project details"
                 onClick={() => setSelectedProject(null)}
-                className="p-2 hover:bg-primary/10 rounded-lg transition-all"
+                className="p-2 hover:bg-slate-100 rounded-lg transition-colors text-slate-500 hover:text-slate-900"
               >
-                <X size={24} className="text-primary" />
+                <X size={20} />
               </button>
             </div>
 
-            <div className="p-8 space-y-8">
+            <div className="p-6 sm:p-8 space-y-6">
               {selectedProject === "mfu-pm25" ? (
                 <>
-                  <div className="space-y-4">
-                    <h3 className="text-xl font-bold text-primary">Overview</h3>
-                    <p className="text-text-light leading-relaxed">
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-bold text-[#0D9488]">
+                      Overview
+                    </h3>
+                    <p className="text-slate-600 leading-relaxed">
                       I led the technical development of this campus
                       decision-support prototype. It combines modeled PM2.5,
                       environmental context, maps and multilingual explanations.
@@ -847,11 +1038,11 @@ export default function Home() {
                     </p>
                   </div>
 
-                  <div className="space-y-4">
-                    <h3 className="text-xl font-bold text-primary">
-                      Data Preparation & Feature Engineering
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-bold text-[#0D9488]">
+                      Data Preparation &amp; Feature Engineering
                     </h3>
-                    <p className="text-text-light leading-relaxed">
+                    <p className="text-slate-600 leading-relaxed">
                       Prepared historical PM2.5, weather and NASA FIRMS hotspot
                       data, aligning dates and feature definitions. Live inputs
                       are aggregated to daily weather with consistent wind units
@@ -860,11 +1051,11 @@ export default function Home() {
                     </p>
                   </div>
 
-                  <div className="space-y-4">
-                    <h3 className="text-xl font-bold text-primary">
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-bold text-[#0D9488]">
                       Controlled Model Evaluation
                     </h3>
-                    <p className="text-text-light leading-relaxed">
+                    <p className="text-slate-600 leading-relaxed">
                       The controlled fire-feature comparison uses 1,820 daily
                       rows from 2018–2022: 1,455 training rows before 2022 and
                       365 test rows in 2022. LightGBM with fire features
@@ -876,11 +1067,11 @@ export default function Home() {
                     </p>
                   </div>
 
-                  <div className="space-y-4">
-                    <h3 className="text-xl font-bold text-primary">
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-bold text-[#0D9488]">
                       Generative AI Campus Advisory
                     </h3>
-                    <p className="text-text-light leading-relaxed">
+                    <p className="text-slate-600 leading-relaxed">
                       Integrated Gemini to explain supplied model and
                       environmental context in English, Thai, Burmese or
                       Chinese. The LLM provides readable guidance; the machine
@@ -889,19 +1080,19 @@ export default function Home() {
                     </p>
                   </div>
 
-                  <div className="space-y-4">
-                    <h3 className="text-xl font-bold text-primary">
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-bold text-[#0D9488]">
                       Geospatial Visualization
                     </h3>
-                    <p className="text-text-light leading-relaxed">
+                    <p className="text-slate-600 leading-relaxed">
                       Integrated the GISTDA Sphere API to render interactive
                       localized campus maps, prediction boundaries, and nearby
                       fire activity.
                     </p>
                   </div>
 
-                  <div className="space-y-4 pt-4 border-t border-primary/30">
-                    <h3 className="text-lg font-bold text-primary">
+                  <div className="space-y-3 pt-4 border-t border-slate-200">
+                    <h3 className="text-base font-bold text-slate-900">
                       Tech Stack
                     </h3>
                     <div className="flex flex-wrap gap-2">
@@ -918,7 +1109,7 @@ export default function Home() {
                       ].map(tech => (
                         <span
                           key={tech}
-                          className="inline-block px-3 py-1.5 bg-black/40 border border-primary/50 rounded-full text-primary text-xs font-semibold"
+                          className="inline-block px-3 py-1 bg-[#F0FDFA] border border-[#CCFBF1] rounded-full text-[#0F766E] text-xs font-semibold"
                         >
                           {tech}
                         </span>
@@ -926,32 +1117,34 @@ export default function Home() {
                     </div>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row gap-3 pt-4">
+                  <div className="flex flex-col sm:flex-row gap-3 pt-2">
                     <a
                       href="https://mfu-pm25-geoai-warning-system.streamlit.app/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg transition-all duration-300 font-semibold text-sm flex-1"
+                      className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-lg transition-colors font-semibold text-sm flex-1"
                     >
-                      <Sparkles size={18} />
+                      <Sparkles size={17} />
                       Live Dashboard
                     </a>
                     <a
                       href="https://github.com/pt22-mfu/mfu-pm25-geoai-warning"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-4 py-3 border-2 border-primary text-primary hover:bg-primary/10 rounded-lg transition-all duration-300 font-semibold text-sm flex-1"
+                      className="inline-flex items-center justify-center gap-2 px-4 py-3 border border-slate-300 bg-white text-slate-700 hover:border-teal-600/40 hover:bg-[#F0FDFA] hover:text-[#0F766E] rounded-lg transition-colors font-semibold text-sm flex-1"
                     >
-                      <Github size={18} />
+                      <Github size={17} />
                       GitHub Repo
                     </a>
                   </div>
                 </>
               ) : (
                 <>
-                  <div className="space-y-4">
-                    <h3 className="text-xl font-bold text-primary">Overview</h3>
-                    <p className="text-text-light leading-relaxed">
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-bold text-[#0D9488]">
+                      Overview
+                    </h3>
+                    <p className="text-slate-600 leading-relaxed">
                       A hackathon prototype exploring how fire hotspots, weather
                       and wind relate to air-quality risk in three Chiang Mai
                       zones. It combines data views, maps and AI advisory
@@ -959,21 +1152,21 @@ export default function Home() {
                     </p>
                   </div>
 
-                  <div className="space-y-4">
-                    <h3 className="text-xl font-bold text-primary">
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-bold text-[#0D9488]">
                       Tri-Node Spatial Architecture
                     </h3>
-                    <p className="text-text-light leading-relaxed">
+                    <p className="text-slate-600 leading-relaxed">
                       Divided the target area into three distinct forecast zones
                       (Z1: City, Z2: Doi Suthep, Z3: Mae Rim).
                     </p>
                   </div>
 
-                  <div className="space-y-4">
-                    <h3 className="text-xl font-bold text-primary">
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-bold text-[#0D9488]">
                       Spatial Threat Scoring
                     </h3>
-                    <p className="text-text-light leading-relaxed">
+                    <p className="text-slate-600 leading-relaxed">
                       Engineered a dynamic threat scoring logic that assigns
                       higher weights to severe fire hotspots based on Fire
                       Radiative Power (FRP) and their physical proximity to the
@@ -981,11 +1174,11 @@ export default function Home() {
                     </p>
                   </div>
 
-                  <div className="space-y-4">
-                    <h3 className="text-xl font-bold text-primary">
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-bold text-[#0D9488]">
                       Wind-Guided AI Predictions
                     </h3>
-                    <p className="text-text-light leading-relaxed">
+                    <p className="text-slate-600 leading-relaxed">
                       Combined model outputs with wind and hotspot context to
                       explore differences between zones. These experimental
                       outputs are decision-support estimates, not validated
@@ -993,11 +1186,11 @@ export default function Home() {
                     </p>
                   </div>
 
-                  <div className="space-y-4">
-                    <h3 className="text-xl font-bold text-primary">
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-bold text-[#0D9488]">
                       Generative AI Mitigation Copilot
                     </h3>
-                    <p className="text-text-light leading-relaxed">
+                    <p className="text-slate-600 leading-relaxed">
                       Built a what-if advisory workflow that turns supplied
                       environmental and model context into readable suggestions.
                       It demonstrates an AI-assisted analysis flow; decisions
@@ -1005,8 +1198,8 @@ export default function Home() {
                     </p>
                   </div>
 
-                  <div className="space-y-4 pt-4 border-t border-primary/30">
-                    <h3 className="text-lg font-bold text-primary">
+                  <div className="space-y-3 pt-4 border-t border-slate-200">
+                    <h3 className="text-base font-bold text-slate-900">
                       Tech Stack
                     </h3>
                     <div className="flex flex-wrap gap-2">
@@ -1021,7 +1214,7 @@ export default function Home() {
                       ].map(tech => (
                         <span
                           key={tech}
-                          className="inline-block px-3 py-1.5 bg-black/40 border border-primary/50 rounded-full text-primary text-xs font-semibold"
+                          className="inline-block px-3 py-1 bg-[#F0FDFA] border border-[#CCFBF1] rounded-full text-[#0F766E] text-xs font-semibold"
                         >
                           {tech}
                         </span>
@@ -1029,23 +1222,23 @@ export default function Home() {
                     </div>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row gap-3 pt-4">
+                  <div className="flex flex-col sm:flex-row gap-3 pt-2">
                     <a
                       href="https://chiangmai-trinode-zone-pm25-prediction.streamlit.app/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg transition-all duration-300 font-semibold text-sm flex-1"
+                      className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-lg transition-colors font-semibold text-sm flex-1"
                     >
-                      <Sparkles size={18} />
+                      <Sparkles size={17} />
                       Live Dashboard
                     </a>
                     <a
                       href="https://github.com/pt22-mfu/chiangmai-trinode-pm25"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-4 py-3 border-2 border-primary text-primary hover:bg-primary/10 rounded-lg transition-all duration-300 font-semibold text-sm flex-1"
+                      className="inline-flex items-center justify-center gap-2 px-4 py-3 border border-slate-300 bg-white text-slate-700 hover:border-teal-600/40 hover:bg-[#F0FDFA] hover:text-[#0F766E] rounded-lg transition-colors font-semibold text-sm flex-1"
                     >
-                      <Github size={18} />
+                      <Github size={17} />
                       GitHub Repo
                     </a>
                   </div>
@@ -1055,361 +1248,6 @@ export default function Home() {
           </DialogContent>
         </Dialog>
       )}
-
-      {/* Certifications Section */}
-      <section
-        id="certifications"
-        data-section
-        className={`py-24 relative transition-all duration-700 ${
-          visibleSections["certifications"]
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 translate-y-8"
-        }`}
-      >
-        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-16">
-            <div className="accent-bar w-16 mb-4" />
-            <h2 className="text-3xl font-bold text-text-white">
-              Certifications & Credentials
-            </h2>
-            <p className="text-text-muted text-base mt-4">
-              Professional certifications demonstrating expertise in data
-              engineering, analytics, and AI.
-            </p>
-          </div>
-
-          {/* Certifications List */}
-          <div className="space-y-4">
-            {[
-              {
-                title: "IBM Data Engineering Professional Certificate",
-                issuer: "IBM",
-                logoUrl: `${import.meta.env.BASE_URL}ibm_official_logo.webp`,
-                date: "May 2026",
-                link: "https://www.coursera.org/account/accomplishments/professional-cert/PEQB40RH0NUU",
-                tags: ["Apache Spark", "Airflow", "Python"],
-              },
-              {
-                title: "Google Data Analytics Professional Certificate",
-                issuer: "Google",
-                logoUrl: `${import.meta.env.BASE_URL}google_logo.png`,
-                date: "Mar 2026",
-                link: "https://www.coursera.org/account/accomplishments/professional-cert/CT58UMUB0V4R",
-                tags: ["BigQuery", "Tableau", "SQL"],
-              },
-              {
-                title: "Crash Course on Python",
-                issuer: "Google",
-                logoUrl: `${import.meta.env.BASE_URL}google_logo.png`,
-                date: "Nov 2025",
-                link: "https://www.coursera.org/account/accomplishments/verify/VBZJW4B7JFFQ",
-                tags: ["Python", "OOP", "Debugging"],
-              },
-              {
-                title: "SQL for Data Science",
-                issuer: "UC Davis / Coursera",
-                logoUrl: `${import.meta.env.BASE_URL}uc-davis-logo.png`,
-                date: "July 2025",
-                link: "https://www.coursera.org/account/accomplishments/verify/KSRTIHE6BHO8",
-                tags: ["SQL", "Database Design", "Queries"],
-              },
-              {
-                title: "Google Prompting Essentials",
-                issuer: "Google",
-                logoUrl: `${import.meta.env.BASE_URL}google_logo.png`,
-                date: "Sep 2025",
-                link: "https://www.coursera.org/account/accomplishments/specialization/HA7IOPDF4WUF",
-                tags: ["Prompt Engineering", "LLMs", "AI"],
-              },
-              {
-                title: "Google AI Essentials",
-                issuer: "Google",
-                logoUrl: `${import.meta.env.BASE_URL}google_logo.png`,
-                date: "Feb 2025",
-                link: "https://www.coursera.org/account/accomplishments/verify/SPPAZGDMT9EO",
-                tags: ["Generative AI", "AI Basics", "Ethics"],
-              },
-              {
-                title: "Build Data Lakes and Data Warehouses",
-                issuer: "Google Cloud",
-                logoUrl: `${import.meta.env.BASE_URL}google-cloud-logo.webp`,
-                date: "Mar 2026",
-                link: "https://www.coursera.org/account/accomplishments/verify/M8M3B0Y7QGVV",
-                tags: ["Data Warehousing", "Cloud", "Architecture"],
-              },
-            ].map((cert, index) => (
-              <a
-                key={index}
-                href={cert.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group block"
-              >
-                <div
-                  className="relative bg-card rounded-lg border-2 border-border-subtle group-hover:border-primary/60 transition-all duration-300 overflow-hidden"
-                  style={{
-                    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.3)",
-                  }}
-                >
-                  <div className="flex flex-col md:flex-row items-start md:items-center gap-6 p-6">
-                    {/* Logo Section */}
-                    <div className="flex-shrink-0 w-20 h-20 md:w-24 md:h-24 bg-black/20 rounded-lg flex items-center justify-center border border-primary/20">
-                      <img
-                        src={cert.logoUrl}
-                        alt={cert.issuer}
-                        className="w-16 h-16 md:w-20 md:h-20 object-contain"
-                        onError={e => {
-                          e.currentTarget.style.display = "none";
-                        }}
-                      />
-                    </div>
-
-                    {/* Content Section */}
-                    <div className="flex-grow min-w-0">
-                      <p className="text-primary uppercase tracking-wider mb-2 text-xs font-semibold">
-                        {cert.issuer}
-                      </p>
-                      <h3 className="text-lg font-bold text-text-white group-hover:text-primary transition-colors mb-2 leading-snug">
-                        {cert.title}
-                      </h3>
-                      <p className="text-text-muted mb-3 text-sm font-medium">
-                        {cert.date}
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {cert.tags.map(tag => (
-                          <span
-                            key={tag}
-                            className="inline-block bg-primary/10 border border-primary/40 text-primary rounded-full px-2.5 py-1 text-xs font-semibold"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* View Link */}
-                    <div className="flex-shrink-0 flex items-center gap-2 text-primary/70 group-hover:text-primary transition-colors">
-                      <span className="text-xs font-semibold">View</span>
-                      <ExternalLink
-                        size={16}
-                        className="group-hover:translate-x-1 transition-transform"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Activities Section */}
-      <section
-        id="activities"
-        data-section
-        className={`py-24 relative transition-all duration-700 ${
-          visibleSections["activities"]
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 translate-y-8"
-        }`}
-      >
-        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-16">
-            <p className="text-primary text-base font-mono tracking-wider uppercase mb-4">
-              Beyond the Classroom
-            </p>
-            <h2 className="text-3xl font-bold text-text-white">
-              Activities &{" "}
-              <span className="text-primary">Experiential Learning</span>
-            </h2>
-          </div>
-
-          {/* New Entry: UI Presentation & Stakeholder Review */}
-          <div className="bg-card rounded-lg border border-border-subtle overflow-hidden hover:border-primary transition-all duration-300 hover:shadow-lg hover:shadow-primary/20 mb-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 p-8">
-              {/* Left: Image */}
-              <div className="flex items-center justify-center">
-                <div className="relative">
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-primary/5 rounded-lg blur-xl" />
-                  <img
-                    src={`${import.meta.env.BASE_URL}activity-presentation.png`}
-                    alt="UI Presentation & Stakeholder Review: AI-Integrated Nursing Project"
-                    className="relative rounded-lg w-full h-auto object-cover shadow-lg"
-                  />
-                </div>
-              </div>
-
-              {/* Right: Content */}
-              <div className="flex flex-col justify-center space-y-4">
-                <div>
-                  <p className="text-primary text-sm font-semibold mb-2">
-                    June 15, 2026
-                  </p>
-                  <h3 className="text-2xl font-bold text-text-white mb-4">
-                    UI Presentation & Stakeholder Review: AI-Integrated Nursing
-                    Project
-                  </h3>
-                </div>
-
-                <p className="text-text-light text-base leading-relaxed">
-                  Presented the nursing UI prototype to two School of Nursing
-                  lecturers at MLii. We reviewed the learning workflow and
-                  gathered feedback on the interface and requirements. My senior
-                  lead, P'First, helped communicate the technical design.
-                </p>
-
-                <div className="pt-4 border-t border-border-subtle">
-                  <p className="text-primary font-semibold mb-2">
-                    Key Takeaway:
-                  </p>
-                  <p className="text-text-muted text-sm">
-                    Explain the workflow in the user's terms, listen to domain
-                    feedback, and use it to improve the design.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Original Entry: Volunteer Explainer */}
-          <div className="bg-card rounded-lg border border-border-subtle overflow-hidden hover:border-primary transition-all duration-300 hover:shadow-lg hover:shadow-primary/20">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 p-8">
-              {/* Left: Image */}
-              <div className="flex items-center justify-center">
-                <div className="relative">
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-primary/5 rounded-lg blur-xl" />
-                  <img
-                    src={`${import.meta.env.BASE_URL}activity-workshop.jpg`}
-                    alt="Volunteer Explainer: Vibe Coding & RAG"
-                    className="relative rounded-lg w-full h-auto object-cover shadow-lg"
-                  />
-                </div>
-              </div>
-
-              {/* Right: Content */}
-              <div className="flex flex-col justify-center space-y-4">
-                <div>
-                  <p className="text-primary text-sm font-semibold mb-2">
-                    April 18, 2026
-                  </p>
-                  <h3 className="text-2xl font-bold text-text-white mb-4">
-                    Volunteer Explainer: Vibe Coding & RAG
-                  </h3>
-                </div>
-
-                <p className="text-text-light text-base leading-relaxed">
-                  During a Business Data Analytics guest session on Vibe Coding
-                  and RAG, I volunteered to solve a coding problem and explain
-                  the solution to the class. Asst. Prof. Nongnuch Ketui
-                  recognized my contribution with a souvenir.
-                </p>
-
-                <div className="pt-4 border-t border-border-subtle">
-                  <p className="text-primary font-semibold mb-2">
-                    Key Takeaway:
-                  </p>
-                  <p className="text-text-muted text-sm">
-                    A clear explanation helps others follow the logic and learn
-                    from the solution.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Activity: Next Gen Leader */}
-          <div className="bg-card rounded-lg border border-border-subtle overflow-hidden hover:border-primary transition-all duration-300 hover:shadow-lg hover:shadow-primary/20 mt-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 p-8">
-              {/* Left: Image */}
-              <div className="flex items-center justify-center">
-                <div className="relative">
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-primary/5 rounded-lg blur-xl" />
-                  <img
-                    src={`${import.meta.env.BASE_URL}MFU_upskill_pt.png`}
-                    alt="Next Gen Leader MFU Internship Upskill and Reskill certificate"
-                    className="relative rounded-lg w-full h-auto object-cover shadow-lg"
-                  />
-                </div>
-              </div>
-
-              {/* Right: Content */}
-              <div className="flex flex-col justify-center space-y-4">
-                <div>
-                  <p className="text-primary text-sm font-semibold mb-2">
-                    April 3, 2026
-                  </p>
-                  <h3 className="text-2xl font-bold text-text-white mb-4">
-                    Next Gen Leader (MFU Internship Upskill & Reskill)
-                  </h3>
-                </div>
-
-                <p className="text-text-light text-base leading-relaxed">
-                  Participated in an intensive leadership and soft skills
-                  training program designed to prepare students for professional
-                  internships and effective team collaboration.
-                </p>
-
-                <div className="pt-4 border-t border-border-subtle">
-                  <p className="text-primary font-semibold mb-2">
-                    Key Takeaway:
-                  </p>
-                  <p className="text-text-muted text-sm">
-                    Practiced communication, teamwork and preparing for a
-                    professional internship.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Contact Section */}
-      <section
-        id="contact"
-        data-section
-        className={`py-24 relative transition-all duration-700 ${
-          visibleSections["contact"]
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 translate-y-8"
-        }`}
-      >
-        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center space-y-8">
-            <div>
-              <h2 className="text-4xl font-bold text-text-white mb-4">
-                Let's build something{" "}
-                <span className="text-primary">data-driven</span>
-              </h2>
-              <p className="text-text-muted text-lg max-w-2xl mx-auto">
-                I am seeking a full-time MFU co-op from 4 January to 23 April
-                2027 in software, data or AI integration. Open to relocation in
-                Thailand and discussing a longer placement, subject to
-                university approval.
-              </p>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-4 justify-center pt-8">
-              <a
-                href="mailto:phyothantkyaw22.pku@gmail.com"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg transition-all duration-300 font-semibold"
-              >
-                <Mail size={20} />
-                Email Me
-              </a>
-              <a
-                href="https://github.com/pt22-mfu"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 border-2 border-primary text-primary hover:bg-primary/10 rounded-lg transition-all duration-300 font-semibold"
-              >
-                <Github size={20} />
-                GitHub Profile
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

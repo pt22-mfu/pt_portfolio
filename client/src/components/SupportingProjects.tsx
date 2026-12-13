@@ -1,20 +1,22 @@
 import { ArrowUpRight, Github, Layers3 } from "lucide-react";
 import ProjectImage from "./ProjectImage";
 
-const action =
-  "inline-flex items-center gap-2 rounded-lg border border-primary/30 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10 transition-colors";
-const projects = [
-  {
-    title: "AI Vision QC Inspector",
-    label: "Computer vision · Deployed demo",
-    summary:
-      "Classifies part images as defective or OK, then turns the model output into a readable AI-generated quality report.",
-    result:
-      "Recorded training run: 89.4% validation accuracy after 5 epochs, using 6,633 training images. This is a validation result, not a factory accuracy guarantee.",
-    tech: ["Python", "TensorFlow / MobileNetV2", "Gemini", "Streamlit"],
-    source: "https://github.com/pt22-mfu/ai-vision-qc-inspector",
-    live: "https://ai-vision-qc-inspector-by-pt.streamlit.app/",
-  },
+const actionBtn =
+  "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:border-teal-600/40 hover:bg-[#F0FDFA] hover:text-[#0F766E] transition-colors";
+
+interface SupportingProject {
+  title: string;
+  label: string;
+  summary: string;
+  result: string;
+  tech: string[];
+  source: string;
+  live: string | null;
+  hasDetails?: boolean;
+  hasScreens?: boolean;
+}
+
+const projects: SupportingProject[] = [
   {
     title: "Chiang Mai Tri-Node PM2.5",
     label: "Hackathon prototype · Geospatial analysis",
@@ -25,6 +27,7 @@ const projects = [
     tech: ["Python", "XGBoost", "NASA FIRMS", "Streamlit / Gemini"],
     source: "https://github.com/pt22-mfu/chiangmai-trinode-pm25",
     live: "https://chiangmai-trinode-zone-pm25-prediction.streamlit.app/",
+    hasDetails: true,
   },
   {
     title: "Clinical Scenario & AI Feedback",
@@ -41,6 +44,7 @@ const projects = [
     ],
     source: "https://github.com/pt22-mfu/nursing-clinical-scenario-ai-feedback",
     live: null,
+    hasScreens: true,
   },
 ];
 
@@ -50,20 +54,20 @@ export default function SupportingProjects({
   onShowTriNode: () => void;
 }) {
   return (
-    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-      {projects.map((project, index) => (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {projects.map(project => (
         <article
           key={project.title}
-          className="flex flex-col rounded-xl border border-border-subtle bg-card p-5 sm:p-6"
+          className="flex flex-col rounded-xl border border-slate-200 bg-white p-6 hover:border-teal-600/40 hover:shadow-md transition-all"
         >
           <p className="case-eyebrow mb-3">{project.label}</p>
-          <h4 className="text-xl font-bold leading-snug mb-3">
+          <h4 className="text-xl font-bold leading-snug text-slate-900 mb-3">
             {project.title}
           </h4>
-          <p className="text-secondary-text leading-relaxed">
+          <p className="text-slate-600 text-base leading-relaxed">
             {project.summary}
           </p>
-          <p className="mt-4 text-sm text-secondary-text leading-relaxed border-l-2 border-primary/40 pl-3">
+          <p className="mt-4 text-sm text-slate-600 leading-relaxed border-l-2 border-[#0D9488]/50 pl-3.5">
             {project.result}
           </p>
           <div className="flex flex-wrap gap-2 my-5">
@@ -73,9 +77,9 @@ export default function SupportingProjects({
               </span>
             ))}
           </div>
-          {index === 2 && (
-            <details className="mb-5 rounded-lg border border-border-subtle p-3">
-              <summary className="cursor-pointer text-sm font-semibold text-primary">
+          {project.hasScreens && (
+            <details className="mb-5 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <summary className="cursor-pointer text-sm font-semibold text-[#0D9488] hover:text-[#0F766E]">
                 View prototype screens
               </summary>
               <div className="space-y-3 mt-3">
@@ -94,10 +98,10 @@ export default function SupportingProjects({
               </div>
             </details>
           )}
-          <div className="flex flex-wrap gap-2 mt-auto">
+          <div className="flex flex-wrap gap-2.5 mt-auto pt-1">
             {project.live && (
               <a
-                className={action}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0D9488] hover:bg-[#0F766E] px-3.5 py-2 text-sm font-semibold text-white transition-colors"
                 href={project.live}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -106,15 +110,19 @@ export default function SupportingProjects({
               </a>
             )}
             <a
-              className={action}
+              className={actionBtn}
               href={project.source}
               target="_blank"
               rel="noopener noreferrer"
             >
               <Github size={15} /> GitHub
             </a>
-            {index === 1 && (
-              <button className={action} onClick={onShowTriNode}>
+            {project.hasDetails && (
+              <button
+                type="button"
+                className={actionBtn}
+                onClick={onShowTriNode}
+              >
                 <Layers3 size={15} /> Details
               </button>
             )}
