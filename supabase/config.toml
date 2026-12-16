@@ -1,0 +1,2 @@
+[functions.obi-chat]
+verify_jwt = false

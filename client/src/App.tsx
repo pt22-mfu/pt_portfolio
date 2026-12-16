@@ -4,6 +4,7 @@ import NotFound from "@/pages/NotFound";
 import { MotionConfig } from "framer-motion";
 import { Route, Router as WouterRouter, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
+import ObiChatWidget from "./components/ObiChatWidget";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 
@@ -34,6 +35,7 @@ function App() {
           <TooltipProvider>
             <Toaster />
             <Router />
+            <ObiChatWidget />
           </TooltipProvider>
         </MotionConfig>
       </ThemeProvider>
